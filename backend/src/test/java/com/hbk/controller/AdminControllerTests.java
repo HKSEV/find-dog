@@ -17,7 +17,7 @@ class AdminControllerTests {
     private AdminService service;
     private AdminAuthService authService;
     private AdminController controller;
-    private final AdminPrincipal principal = new AdminPrincipal(1L, 2L, "owner@example.com", "token-id", 3600000L);
+    private final AdminPrincipal principal = new AdminPrincipal(1L, 2L, "owner@example.com", "token-id", 3600000L, 0);
 
     @BeforeEach
     void setUp() {

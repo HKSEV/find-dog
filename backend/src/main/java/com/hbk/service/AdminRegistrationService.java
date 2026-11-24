@@ -31,6 +31,7 @@ public class AdminRegistrationService {
     private final FellowNewsRepository fellowRepository;
     private final NeedHelpRepository helpRepository;
     private final ShelterAnimalRepository shelterRepository;
+    private final AdoptionApplicationRepository adoptionRepository;
 
     public Object getRegistration(String source, Long id) {
         if (id == null || id <= 0) throw invalid("등록 항목 번호가 올바르지 않습니다.");
@@ -114,6 +115,12 @@ public class AdminRegistrationService {
 
     @Transactional
     public void deleteRegistration(String source, Long id) {
+        if ("shelterAnimals".equals(source) && id != null && id > 0) {
+            shelterRepository.lockById(id);
+            if (adoptionRepository.existsByShelterAnimalId(id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "연결된 입양 신청이 있어 삭제할 수 없습니다.");
+            }
+        }
         getRegistration(source, id);
         repository(source).deleteById(id);
     }

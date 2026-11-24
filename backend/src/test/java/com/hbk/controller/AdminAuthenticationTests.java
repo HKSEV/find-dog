@@ -58,7 +58,7 @@ class AdminAuthenticationTests {
     @BeforeEach
     void setUp() {
         clearAccounts();
-        jdbc.update("insert into member (id, email, nickname, password, name, phone, user_type, marketing_agreed) values (1, 'jwt-admin@example.com', 'jwt_admin', 'test-password', '관리자', '01000000000', 'ADMIN', false)");
+        jdbc.update("insert into member (id, email, nickname, password, name, phone, user_type, marketing_agreed, suspended) values (1, 'jwt-admin@example.com', 'jwt_admin', 'test-password', '관리자', '01000000000', 'ADMIN', false, false)");
         jdbc.update("insert into admins (id, member_id, admin_level) values (1, 1, 'ADMIN')");
     }
 

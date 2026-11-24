@@ -24,24 +24,31 @@ public class AdminJwtTokenProvider {
     }
 
     public IssuedToken createToken(Admin admin) {
-        return createToken(admin, UUID.randomUUID().toString());
+        return createToken(admin.getId(), admin.getMember().getId(),
+                admin.getMember().getEmail(), UUID.randomUUID().toString(), 0);
     }
 
-    public IssuedToken createToken(Admin admin, String id) {
+    public IssuedToken refresh(AdminPrincipal principal) {
+        return createToken(principal.adminId(), principal.memberId(),
+                principal.email(), principal.tokenId(), principal.rotation() + 1);
+    }
+
+    private IssuedToken createToken(Long adminId, Long memberId, String email, String id, long rotation) {
         long issuedAt = System.currentTimeMillis() / 1000 * 1000;
         long expiresAt = issuedAt + VALIDITY_MILLIS;
         String token = Jwts.builder()
                 .setIssuer("find-dog")
                 .setAudience("find-dog-admin")
-                .setSubject(admin.getMember().getEmail())
+                .setSubject(email)
                 .setId(id)
-                .claim("adminId", admin.getId())
-                .claim("memberId", admin.getMember().getId())
+                .claim("adminId", adminId)
+                .claim("memberId", memberId)
+                .claim("rotation", rotation)
                 .setIssuedAt(new Date(issuedAt))
                 .setExpiration(new Date(expiresAt))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
-        return new IssuedToken(token, id, expiresAt);
+        return new IssuedToken(token, id, expiresAt, rotation);
     }
 
     public AdminPrincipal parseToken(String token) {
@@ -54,15 +61,16 @@ public class AdminJwtTokenProvider {
                 .getBody();
         Number adminId = claims.get("adminId", Number.class);
         Number memberId = claims.get("memberId", Number.class);
+        Long rotation = claims.get("rotation", Long.class);
         if (adminId == null || memberId == null || claims.getId() == null || claims.getSubject() == null
                 || claims.getExpiration() == null || claims.getIssuedAt() == null
                 || claims.getExpiration().getTime() - claims.getIssuedAt().getTime() != VALIDITY_MILLIS) {
             throw new IllegalArgumentException("관리자 토큰 정보가 올바르지 않습니다.");
         }
         return new AdminPrincipal(adminId.longValue(), memberId.longValue(), claims.getSubject(),
-                claims.getId(), claims.getExpiration().getTime());
+                claims.getId(), claims.getExpiration().getTime(), rotation == null ? 0 : rotation);
     }
 
-    public record IssuedToken(String token, String id, long expiresAt) {
+    public record IssuedToken(String token, String id, long expiresAt, long rotation) {
     }
 }

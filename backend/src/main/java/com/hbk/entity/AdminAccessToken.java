@@ -24,7 +24,6 @@ public class AdminAccessToken {
     @Column(nullable = false)
     private long expiresAt;
 
-    public void renew(long expiresAt) {
-        this.expiresAt = expiresAt;
-    }
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long rotation;
 }

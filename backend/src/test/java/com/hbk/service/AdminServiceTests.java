@@ -25,7 +25,7 @@ class AdminServiceTests {
         admin.setAdminLevel("ADMIN");
         when(repository.findByMemberEmail("owner@example.com")).thenReturn(Optional.of(admin));
 
-        var profile = new AdminService(repository).getProfile("owner@example.com");
+        var profile = new AdminService(repository, mock(PasswordService.class)).getProfile("owner@example.com");
 
         assertEquals("김회원", profile.getName());
         assertEquals("owner@example.com", profile.getEmail());
@@ -38,6 +38,7 @@ class AdminServiceTests {
         AdminRepository repository = mock(AdminRepository.class);
         when(repository.findByMemberEmail("member@example.com")).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> new AdminService(repository).getProfile("member@example.com"));
+        var service = new AdminService(repository, mock(PasswordService.class));
+        assertThrows(IllegalArgumentException.class, () -> service.getProfile("member@example.com"));
     }
 }

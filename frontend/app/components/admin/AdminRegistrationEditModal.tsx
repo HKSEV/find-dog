@@ -168,7 +168,7 @@ export default function AdminRegistrationEditModal(props: AdminRegistrationEditM
           )}
           <S.RegistrationEditFields>
             {fields.map((field) => {
-              const fieldId = `${id}-${field.name}`;
+              const fieldId = `${id}-field-${field.name}`;
               const value = values[field.name] || "";
               return (
                 <S.RegistrationEditField key={field.name} $wide={field.wide}>
